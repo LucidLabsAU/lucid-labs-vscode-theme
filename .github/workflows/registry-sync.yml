@@ -1,0 +1,106 @@
+name: Registry Sync
+
+# Keeps the themes level with VS Code's colour registry, hands-off: finds
+# colours added or removed upstream, maps them, runs every gate, then opens,
+# merges and publishes the change. Uses only GITHUB_TOKEN, whose pushes and PRs
+# do not trigger other workflows, so CodeQL and Auto Publish are dispatched.
+
+on:
+  schedule:
+    - cron: "0 20 * * 2" # Wednesday morning, Sydney
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: registry-sync
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      actions: write
+      contents: write
+      issues: write
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BRANCH: auto/vscode-registry
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: main
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 'lts/*'
+          cache: "npm"
+
+      - run: npm ci
+
+      - name: Sync templates with VS Code
+        id: sync
+        run: |
+          node scripts/sync-registry.js --summary "$RUNNER_TEMP/summary.md"
+          if [ -f "$RUNNER_TEMP/summary.md" ]; then
+            cat "$RUNNER_TEMP/summary.md" >> "$GITHUB_STEP_SUMMARY"
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Run gates
+        if: steps.sync.outputs.changed
+        run: |
+          npm run lint
+          npm test
+          node scripts/check-contrast.js
+          npm run package:all
+
+      - name: Open pull request
+        if: steps.sync.outputs.changed
+        id: pr
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$BRANCH"
+          git add templates extensions README.md CLAUDE.md .github/copilot-instructions.md
+          git commit -m "feat(templates): track the latest VS Code colour registry"
+          git push --force origin "$BRANCH"
+          NUMBER=$(gh pr list --head "$BRANCH" --state open --json number -q '.[0].number')
+          if [ -z "$NUMBER" ]; then
+            gh pr create --base main --head "$BRANCH" \
+              --title "feat(templates): track the latest VS Code colour registry" \
+              --body-file "$RUNNER_TEMP/summary.md"
+            NUMBER=$(gh pr view "$BRANCH" --json number -q .number)
+          else
+            gh pr edit "$NUMBER" --body-file "$RUNNER_TEMP/summary.md"
+          fi
+          echo "number=$NUMBER" >> "$GITHUB_OUTPUT"
+
+      - name: Scan and merge
+        if: steps.sync.outputs.changed
+        env:
+          PR: ${{ steps.pr.outputs.number }}
+        run: |
+          gh workflow run codeql.yml --ref "$BRANCH"
+          for _ in $(seq 60); do
+            sleep 20
+            gh pr merge "$PR" --squash --delete-branch 2> "$RUNNER_TEMP/merge-error.txt" || true
+            if [ "$(gh pr view "$PR" --json state -q .state)" = "MERGED" ]; then
+              gh workflow run auto-publish.yml --ref main
+              exit 0
+            fi
+          done
+          cat "$RUNNER_TEMP/merge-error.txt"
+          echo "::error::PR $PR did not become mergeable within 20 minutes"
+          exit 1
+
+      - name: Report failure
+        if: failure()
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          TITLE="VS Code registry sync failed"
+          if [ -z "$(gh issue list --state open --search "in:title \"$TITLE\"" --json number -q '.[0].number')" ]; then
+            gh issue create --title "$TITLE" --label bug --body "The templates may be behind VS Code. See $RUN_URL."
+          fi

@@ -27,10 +27,13 @@ npm run bump -- --minor -m "What changed"
 npm run package:all
 
 # Package a single extension
-cd extensions/lucid-labs && vsce package
+cd extensions/lucid-labs && npx vsce package
+
+# Map colours a newer VS Code added or removed, then regenerate and bump (runs weekly in CI)
+npm run sync:registry
 ```
 
-Requires `@vscode/vsce` installed globally (`npm install -g @vscode/vsce`).
+`@vscode/vsce` is a devDependency: run `npm install` once.
 
 ## Architecture
 
@@ -78,6 +81,9 @@ Versions are the `version` field in each `extensions/<slug>/package.json` — ne
 
 ## Repo-specific gotchas
 
+- **The repo updates itself**: `.github/workflows/registry-sync.yml` runs weekly, maps new VS Code colours, then merges and publishes with no review. Dependabot PRs merge once the CI gates pass. Failures of the sync or a publish open an issue.
+- **Mapping a new colour by hand**: add it to `scripts/registry-overrides.json` before the sync first sees it, or edit the templates afterwards. The sync never changes a key the templates already have, unless VS Code removes or deprecates it.
+- **gh-aw is the one manual upgrade**: `gh extension upgrade aw && gh aw upgrade --no-agent --no-skill`. `GITHUB_TOKEN` cannot push workflow files, so CI cannot do it.
 - **Husky pre-commit hook** runs `npm run generate && npm run lint && npm test` to ensure generated themes are always up-to-date and valid.
 - **gh-aw workflows**: `.github/workflows/*.lock.yml` are compiled from the sibling `*.md` (auto-brand-theme, ci-failure-fix, continuous-docs). Edit the `.md`, then run `gh aw compile`; never hand-edit the lock files.
 - **Adding a new brand**: create `brands/<name>/brand.json` with palette mapped to semantic roles, add `brands/<name>/icon.png` (256x256 PNG) and `brands/<name>/README.md`, create `extensions/<name>/{package.json,.vscodeignore,CHANGELOG.md}` (`LICENSE` is auto-copied), then run `npm run generate`. The brand/extension directory name is the slug; the npm `name` may differ (e.g. `charli` → `charli-health-theme`).

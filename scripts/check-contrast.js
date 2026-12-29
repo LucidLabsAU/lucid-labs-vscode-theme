@@ -211,4 +211,6 @@ function main() {
   if (totalIssues > 0) process.exit(1);
 }
 
-main();
+if (require.main === module) main();
+
+module.exports = { contrastRatio };

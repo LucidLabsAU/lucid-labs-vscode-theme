@@ -58,7 +58,7 @@ jobs:
         fi
 
         # If templates or brands changed, publish all extensions
-        if echo "$CHANGED_FILES" | grep -qE '^(templates/|brands/)'; then
+        if grep -qE '^(templates/|brands/)' <<< "$CHANGED_FILES"; then
           EXTENSIONS=$(all_extensions)
           echo "extensions=${EXTENSIONS}" >> "$GITHUB_OUTPUT"
           echo "reason=templates" >> "$GITHUB_OUTPUT"
@@ -78,6 +78,10 @@ jobs:
     needs: detect-changes
     if: needs.detect-changes.outputs.extensions != '[]'
     runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+      issues: write
 
     steps:
     - name: Checkout code
@@ -86,10 +90,13 @@ jobs:
     - name: Setup Node.js
       uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
       with:
-        node-version: '24'
+        node-version: 'lts/*'
 
+    # vsce is a devDependency, so Dependabot keeps it current.
     - name: Install vsce
-      run: npm install -g @vscode/vsce@4.1.0
+      run: |
+        npm ci
+        echo "$PWD/node_modules/.bin" >> "$GITHUB_PATH"
 
     - name: Publish extensions
       env:
@@ -125,7 +132,7 @@ jobs:
               break
             }
             echo "$PUBLISH_OUTPUT"
-            if echo "$PUBLISH_OUTPUT" | grep -q "already exists"; then
+            if grep -q "already exists" <<< "$PUBLISH_OUTPUT"; then
               echo "$ext v$VERSION already published — skipping."
               SKIPPED="$SKIPPED $ext"
               PUBLISHED=true
@@ -163,3 +170,11 @@ jobs:
 
         [ -n "$FAILED" ] && exit 1
         echo "Done."
+
+    # Automated releases have nobody watching the run, so leave a trace.
+    - name: Report failure
+      if: failure()
+      env:
+        GH_TOKEN: ${{ github.token }}
+        RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      run: gh issue create --title "Marketplace publish failed" --label bug --body "See $RUN_URL. Re-run Auto Publish once fixed; versions already published are skipped."
