@@ -9,8 +9,8 @@ A vibrant VS Code colour theme featuring red seal accents and fresh produce gree
 | **Red Seal** | `#CC2936` | Primary brand — accent, top bar, buttons |
 | **Rose** | `#E8525E` | Keywords, tags (dark) |
 | **Forest Green** | `#1B5633` | Strings, functions (light), borders |
-| **Leaf Green** | `#6DBF7B` | Strings, success states (dark) |
-| **Harvest Gold** | `#E8C870` | Constants, warnings |
+| **Leaf Green** | `#78D68A` | Strings, success states (dark) |
+| **Harvest Gold** | `#F0C850` | Constants, warnings |
 | **Sky Blue** | `#5AABE0` | Info, terminal blue (dark) |
 
 ## Dark Theme
@@ -19,8 +19,8 @@ A vibrant VS Code colour theme featuring red seal accents and fresh produce gree
 - **Text**: Warm off-white (`#E8E6E2`)
 - **Keywords**: Rose (`#E8525E`)
 - **Functions**: Red Seal (`#CC2936`)
-- **Strings**: Leaf green (`#6DBF7B`)
-- **Constants**: Harvest gold (`#E8C870`)
+- **Strings**: Leaf green (`#78D68A`)
+- **Constants**: Harvest gold (`#F0C850`)
 - **Errors**: Red (`#E05050`)
 
 ## Light Theme

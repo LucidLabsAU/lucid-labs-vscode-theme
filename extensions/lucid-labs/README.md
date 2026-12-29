@@ -6,10 +6,10 @@ A professional VS Code theme that brings the official **Lucid Labs** brand ident
 
 ## Features
 
-- **906 themed UI tokens** — 100% VS Code colour API coverage across editor, terminal, chat, notebook, debug, diff, status bar, peek view
+- **997 themed UI colours** — 100% VS Code colour API coverage across editor, terminal, chat, notebook, debug, diff, status bar, peek view
 - **Dual variants** — professional dark + clean light, both WCAG AA
 - **System theme follow** — works with VS Code's "Auto" colour mode
-- **Brand-aligned icon theme** — 78+ icons for the Microsoft, web, data, and DevOps stack
+- **Brand-aligned icon theme** — 86 icon definitions for the Microsoft, web, data, and DevOps stack
 - **Walkthrough onboarding** — opens automatically after install; walks you through activation, variants, icons, and the palette browser
 - **Brand Palette view** — dedicated Activity Bar view that lists every colour role with one-click copy-to-clipboard
 - **Theme Reference webview** — full-page interactive reference, rendered live in the active variant
