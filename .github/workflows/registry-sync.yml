@@ -82,7 +82,7 @@ jobs:
         env:
           PR: ${{ steps.pr.outputs.number }}
         run: |
-          gh workflow run codeql.yml --ref main -f pr="$PR"
+          gh workflow run codeql.yml --ref "$BRANCH"
           for _ in $(seq 60); do
             sleep 20
             gh pr merge "$PR" --squash --delete-branch 2> "$RUNNER_TEMP/merge-error.txt" || true

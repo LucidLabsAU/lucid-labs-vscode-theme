@@ -9,15 +9,11 @@ on:
     - cron: '0 0 * * 1'
   # Lets registry-sync scan its own PR: GITHUB_TOKEN PRs do not trigger workflows.
   workflow_dispatch:
-    inputs:
-      pr:
-        description: Pull request number to analyse
-        required: true
-        type: string
 
 permissions:
   actions: read
   contents: read
+  pull-requests: read
   security-events: write
 
 jobs:
@@ -31,10 +27,23 @@ jobs:
         language: [ 'javascript-typescript', 'actions' ]
 
     steps:
+    # A dispatched run reports against the branch's open PR, as a PR-triggered one would.
+    - name: Resolve ref
+      id: target
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        REF="$GITHUB_REF"
+        if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+          PR=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$GITHUB_REF_NAME" --state open --json number -q '.[0].number')
+          [ -z "$PR" ] || REF="refs/pull/$PR/merge"
+        fi
+        echo "ref=$REF" >> "$GITHUB_OUTPUT"
+
     - name: Checkout repository
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       with:
-        ref: ${{ inputs.pr && format('refs/pull/{0}/merge', inputs.pr) || '' }}
+        ref: ${{ steps.target.outputs.ref }}
 
     - name: Resolve commit
       id: commit
@@ -49,5 +58,5 @@ jobs:
       uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
       with:
         category: "/language:${{matrix.language}}"
-        ref: ${{ inputs.pr && format('refs/pull/{0}/merge', inputs.pr) || github.ref }}
-        sha: ${{ inputs.pr && steps.commit.outputs.sha || github.sha }}
+        ref: ${{ steps.target.outputs.ref }}
+        sha: ${{ steps.commit.outputs.sha }}
