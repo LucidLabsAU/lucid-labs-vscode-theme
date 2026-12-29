@@ -11,15 +11,18 @@ npm run lint                              # scripts/lint-themes.js on generated 
 npm test                                  # node --test (scripts/test/*.test.js)
 node --test scripts/test/jsonc.test.js    # single test file
 node scripts/check-contrast.js            # WCAG contrast audit (also run by contrast-audit.yml)
+npm run package:all                       # package every extension with the local vsce dependency
 npm run bump -- --minor -m "What changed" # bump version + CHANGELOG for every extension
-cd extensions/<slug> && vsce package      # package one extension (needs global @vscode/vsce)
+npm run sync:registry                     # sync templates to the latest stable VS Code registry
+cd extensions/<slug> && npx vsce package  # package one extension with the local vsce dependency
 ```
 
-The Husky pre-commit hook runs `npm run generate && npm run lint && npm test`. CI (`ci.yml`) regenerates themes and fails if committed output differs, so always commit regenerated `extensions/*/themes/`.
+`@vscode/vsce` is a devDependency, so run `npm install` once before packaging. The Husky pre-commit hook runs `npm run generate && npm run lint && npm test`. CI (`ci.yml`) also checks generated-file drift, contrast, and packaging, so always commit regenerated `extensions/*/themes/`.
 
 ## Release gotchas
 
 - Changes under `templates/` or `brands/` trigger auto-publish of ALL extensions, but any extension whose version is already on the Marketplace is skipped — run `npm run bump` first or the change ships nowhere.
+- `.github/workflows/registry-sync.yml` runs weekly and on demand, maps upstream VS Code colour additions/removals, runs every gate, bumps all extensions, and merges/publishes the generated update.
 - `.github/workflows/*.lock.yml` are compiled by gh-aw from the sibling `*.md` (auto-brand-theme, ci-failure-fix, continuous-docs). Edit the `.md` then run `gh aw compile`; never hand-edit lock files.
 - Per-extension release: bump `version` in `extensions/<slug>/package.json` and add a `CHANGELOG.md` entry, then push to `main`.
 
@@ -113,6 +116,7 @@ Map extracted colours to semantic roles. Use an existing brand (e.g. `brands/luc
 | `warning` | Warnings, constants (dark) | Yellow/amber variant |
 | `info` | Info states | Blue/teal variant |
 | `comment` | Code comments | Muted/grey |
+| `commentToken` | Syntax comments (dark only) | Comment colour with alpha, e.g. `#CCCCCC80` |
 | `shadow` | Shadows | Near-black |
 | `added` | Git added | Same as success or accent |
 | `modified` | Git modified | Same as keyword or function |
@@ -206,7 +210,7 @@ node scripts/generate.js --brand <slug>
 npm run lint
 
 # Package for testing
-cd extensions/<slug> && vsce package
+cd extensions/<slug> && npx vsce package
 ```
 
 ### Step 8: Test Locally

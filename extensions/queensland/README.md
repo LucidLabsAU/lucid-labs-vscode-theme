@@ -17,9 +17,9 @@ blue colour palette with the Queensland Coat of Arms.
 |--------|----------|-------|
 | **Queensland Blue** | `#005EB8` | Primary accent, functions, links |
 | **Green** | `#6BBE27` | Strings, success states |
-| **Yellow** | `#FFE500` | Constants, warnings |
+| **Yellow** | `#FFCC2C` | Constants, warnings |
 | **Light Blue** | `#0085B3` | Info, secondary accent |
-| **Dark Blue** | `#0A1929` | Dark theme background |
+| **Tropical Night** | `#131212` | Dark theme background |
 
 ## Installation
 

@@ -50,9 +50,10 @@ npm run lint                              # Validate generated themes
 npm test                                  # Unit tests (node --test)
 node scripts/check-contrast.js            # WCAG contrast audit
 npm run package:all                       # Package all extensions
+npm run sync:registry                     # Sync to the latest stable VS Code colour registry
 ```
 
-Packaging requires `@vscode/vsce` installed globally (`npm install -g @vscode/vsce`).
+Packaging uses the local `@vscode/vsce` devDependency installed by `npm install`.
 
 ## Adding a New Brand
 
@@ -77,11 +78,12 @@ A manual `workflow_dispatch` run republishes every extension.
 
 | Workflow | What it does |
 |----------|--------------|
-| `ci.yml` | Regenerates themes and fails if committed output drifts; runs lint and tests. Pre-commit hooks can be skipped, CI cannot. |
+| `ci.yml` | Regenerates themes and fails if committed output drifts; runs lint, tests, contrast checks, and packages every extension. Pre-commit hooks can be skipped, CI cannot. |
 | `auto-publish.yml` | Publishes changed extensions to the Marketplace via Trusted Publishing |
 | `contrast-audit.yml` | Weekly WCAG contrast audit across every brand |
 | `codeql.yml`, `defender-for-devops.yml` | CodeQL and Microsoft Security DevOps scans |
 | `dependabot-auto-merge.yml` | Enables auto-merge on Dependabot PRs so they land once CI passes |
+| `registry-sync.yml` | Weekly/manual sync with the latest stable VS Code colour registry; validates, opens and merges the update, then dispatches publishing |
 | `auto-brand-theme`, `ci-failure-fix`, `continuous-docs` | GitHub Agentic Workflows (gh-aw). Edit the `.md`, then `gh aw compile` — never hand-edit the `.lock.yml` |
 
 ## Licence
