@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.12.0] - 2026-12-29
+
+- Track the VS Code 1.151 colour registry (15 added, 2 removed)
+
 ## [1.11.0] - 2026-11-15
 
 - **New:** Beyond 2027 editions, dark + light:
