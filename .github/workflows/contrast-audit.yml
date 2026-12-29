@@ -18,13 +18,14 @@ jobs:
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
-          node-version: "24"
+          node-version: 'lts/*'
           cache: "npm"
 
       - run: npm ci
 
       - name: Run contrast check
         id: contrast
+        shell: bash # sets pipefail, so tee does not hide a failure
         run: node scripts/check-contrast.js 2>&1 | tee contrast-output.txt
         continue-on-error: true
 

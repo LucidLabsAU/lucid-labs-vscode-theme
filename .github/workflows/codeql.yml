@@ -7,6 +7,13 @@ on:
     branches: [ "main" ]
   schedule:
     - cron: '0 0 * * 1'
+  # Lets registry-sync scan its own PR: GITHUB_TOKEN PRs do not trigger workflows.
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Pull request number to analyse
+        required: true
+        type: string
 
 permissions:
   actions: read
@@ -26,6 +33,12 @@ jobs:
     steps:
     - name: Checkout repository
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      with:
+        ref: ${{ inputs.pr && format('refs/pull/{0}/merge', inputs.pr) || '' }}
+
+    - name: Resolve commit
+      id: commit
+      run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
     - name: Initialize CodeQL
       uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
@@ -36,3 +49,5 @@ jobs:
       uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
       with:
         category: "/language:${{matrix.language}}"
+        ref: ${{ inputs.pr && format('refs/pull/{0}/merge', inputs.pr) || github.ref }}
+        sha: ${{ inputs.pr && steps.commit.outputs.sha || github.sha }}

@@ -7,14 +7,23 @@ on:
       - synchronize
       - reopened
 
-permissions:
-  contents: write
-  pull-requests: write
+permissions: {}
 
 jobs:
+  # CI is not a required check on main, so auto-merge alone would not wait for it.
+  gates:
+    if: github.actor == 'dependabot[bot]'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml
+
   auto-merge:
+    needs: gates
     runs-on: ubuntu-latest
     if: github.actor == 'dependabot[bot]'
+    permissions:
+      contents: write
+      pull-requests: write
 
     steps:
     - name: Dependabot metadata

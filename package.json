@@ -15,11 +15,19 @@
     "generate": "node scripts/generate.js",
     "lint": "node scripts/lint-themes.js",
     "bump": "node scripts/bump-versions.js",
+    "sync:registry": "node scripts/sync-registry.js",
     "test": "node --test",
-    "package:all": "for dir in extensions/*/; do (cd \"$dir\" && vsce package); done",
+    "package:all": "for dir in extensions/*/; do (cd \"$dir\" && vsce package) || exit 1; done",
     "prepare": "husky || true"
   },
   "devDependencies": {
+    "@vscode/vsce": "^4.1.1",
     "husky": "^9.1.7"
+  },
+  "allowScripts": {
+    "@vscode/vsce-sign": true
+  },
+  "overrides": {
+    "minimatch": "^11.0.30"
   }
 }

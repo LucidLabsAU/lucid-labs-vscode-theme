@@ -12,6 +12,7 @@ on:
   pull_request:
     branches:
       - main
+  workflow_call:
 
 permissions:
   contents: read
@@ -24,7 +25,7 @@ jobs:
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
-          node-version: "24"
+          node-version: 'lts/*'
           cache: "npm"
 
       - run: npm ci
@@ -45,3 +46,10 @@ jobs:
 
       - name: Run tests
         run: npm test
+
+      - name: Check contrast
+        run: node scripts/check-contrast.js | tail -n 3
+        shell: bash
+
+      - name: Package extensions
+        run: npm run package:all

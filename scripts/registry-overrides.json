@@ -1,0 +1,17 @@
+{
+  "agentSessionNeedsInput.foreground": { "dark": "{{warning}}", "light": "{{constant}}" },
+  "agentsActivityBar.background": "{{background}}00",
+  "agentsActivityBar.border": "{{accent}}00",
+  "agentsCIBanner.border": "{{constant}}",
+  "agentsCIBanner.iconForeground": "{{constant}}",
+  "agentsCIBanner.buttonBackground": "{{constant}}",
+  "agentsCIBanner.buttonForeground": "{{background}}",
+  "agentsCIBanner.buttonHoverBackground": "{{constant}}E6",
+  "editorCommentsWidget.rangeBorder": "{{accent}}50",
+  "editorHoverWidget.linkForeground": "{{function}}",
+  "modernSideBar.background": "{{backgroundPanel}}",
+  "modernSideBar.foreground": "{{foreground}}",
+  "modernSideBar.border": { "dark": "{{accent}}20", "light": "{{keyword}}30" },
+  "panelTitle.connectedTabsBorder": { "dark": "{{accent}}20", "light": "{{keyword}}15" },
+  "sideBarTitle.connectedTabsBorder": { "dark": "{{accent}}20", "light": "{{keyword}}15" }
+}
