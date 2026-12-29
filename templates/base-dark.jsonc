@@ -178,6 +178,7 @@
     "editorCommentsWidget.rangeBackground": "{{accent}}10",
     "editorCommentsWidget.rangeActiveBackground": "{{accent}}20",
     "editorCommentsWidget.replyInputBackground": "{{backgroundInput}}",
+    "editorCommentsWidget.rangeBorder": "{{accent}}50",
 
     // ─── Inline edit ─────────────────────────────────────────
     "inlineEdit.modifiedBackground": "{{modified|function}}15",
@@ -251,6 +252,7 @@
     "sideBarTitle.foreground": "{{accent}}",
     "sideBarTitle.background": "{{backgroundPanel}}",
     "sideBarTitle.border": "{{accent}}20",
+    "sideBarTitle.connectedTabsBorder": "{{accent}}20",
     "sideBarSectionHeader.background": "{{sidebarHeaderBg|background}}80",
     "sideBarSectionHeader.foreground": "{{accent}}",
     "sideBarSectionHeader.border": "{{accent}}20",
@@ -424,6 +426,7 @@
     "panelTitle.inactiveForeground": "{{muted}}80",
     "panelTitle.activeBorder": "{{accent}}",
     "panelTitle.border": "{{accent}}20",
+    "panelTitle.connectedTabsBorder": "{{accent}}20",
     "panelInput.border": "{{accent}}50",
     "panelSection.border": "{{accent}}20",
     "panelSection.dropBackground": "{{accent}}30",
@@ -654,6 +657,7 @@
     "editorHoverWidget.border": "{{accent}}50",
     "editorHoverWidget.highlightForeground": "{{accent}}",
     "editorHoverWidget.statusBarBackground": "{{backgroundElevated}}",
+    "editorHoverWidget.linkForeground": "{{function}}",
 
     // ─── Ghost text ──────────────────────────────────────────
     "editorGhostText.foreground": "{{accent}}80",
@@ -837,7 +841,6 @@
     "chat.dictationActiveMicGlow": "{{accent}}80",
     "chat.voiceGlowBaseColor": "{{accent}}40",
     "chat.voiceListeningGlow": "{{accent}}",
-    "chat.voiceSpeakingGlow": "{{success|accent}}",
 
     // ─── Panel chat ──────────────────────────────────────────
     "interactive.activeCodeBorder": "{{accent}}",
@@ -1125,7 +1128,6 @@
     "agentFeedbackEditorWidget.border": "{{accent}}50",
     "agentFeedbackInputWidget.border": "{{accent}}50",
     "agentsMobileDiff.addedForeground": "{{added|success}}",
-    "agentsMobileDiff.modifiedForeground": "{{modified|function}}",
     "agentsMobileDiff.deletedForeground": "{{error}}",
 
     // ─── Agents view ─────────────────────────────────────────
@@ -1168,7 +1170,18 @@
 
     // ─── Comments view ───────────────────────────────────────
     "commentsView.resolvedIcon": "{{success}}",
-    "commentsView.unresolvedIcon": "{{warning}}"
+    "commentsView.unresolvedIcon": "{{warning}}",
+    "agentSessionNeedsInput.foreground": "{{warning}}",
+    "agentsActivityBar.background": "{{background}}00",
+    "agentsActivityBar.border": "{{accent}}00",
+    "agentsCIBanner.border": "{{constant}}",
+    "agentsCIBanner.iconForeground": "{{constant}}",
+    "agentsCIBanner.buttonBackground": "{{constant}}",
+    "agentsCIBanner.buttonForeground": "{{background}}",
+    "agentsCIBanner.buttonHoverBackground": "{{constant}}E6",
+    "modernSideBar.background": "{{backgroundPanel}}",
+    "modernSideBar.foreground": "{{foreground}}",
+    "modernSideBar.border": "{{accent}}20",
   },
   "tokenColors": [
     {

@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.16.0] - 2026-12-29
+
+- Track the VS Code 1.151 colour registry (15 added, 2 removed)
+
 ## [1.15.0] - 2026-11-15
 
 - Track the VS Code 1.146 colour registry: confetti, Copilot Fusion badge and Agents window graphic colours
